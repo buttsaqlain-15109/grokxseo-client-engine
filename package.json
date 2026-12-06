@@ -1,0 +1,13 @@
+{
+  "name": "grokxseo-client-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GrokXSeo Client Engine — 4 AI Employees Control Center & Lead Pipeline",
+  "scripts": {
+    "deploy": "wrangler pages deploy",
+    "dev": "wrangler pages dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
