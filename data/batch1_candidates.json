@@ -1,0 +1,322 @@
+[
+  {
+    "business": "Overstand Labs",
+    "type": "B2B -> Analytics",
+    "website": "https://overstandlabs.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (New York City, NY, USA) - Navigate any set of data - no matter how large - in minutes.",
+    "source_link": "https://www.ycombinator.com/companies/overstand-labs",
+    "one_liner": "Navigate any set of data - no matter how large - in minutes.",
+    "location": "New York City, NY, USA"
+  },
+  {
+    "business": "YouShift",
+    "type": "B2B -> Human Resources",
+    "website": "https://www.youshift.com/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (New York City, NY, USA) - The OS for hospital workforce management",
+    "source_link": "https://www.ycombinator.com/companies/youshift",
+    "one_liner": "The OS for hospital workforce management",
+    "location": "New York City, NY, USA"
+  },
+  {
+    "business": "Delineate",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://delineate.pro/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (Boston, MA, USA; Remote) - Agents for Accelerated Clinical Trial Design",
+    "source_link": "https://www.ycombinator.com/companies/delineate",
+    "one_liner": "Agents for Accelerated Clinical Trial Design",
+    "location": "Boston, MA, USA; Remote"
+  },
+  {
+    "business": "Onlook",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://onlook.com/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The Developer tool for Designers",
+    "source_link": "https://www.ycombinator.com/companies/onlook",
+    "one_liner": "The Developer tool for Designers",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Quantstruct",
+    "type": "B2B",
+    "website": "https://quantstruct.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI documentation engineer \u2013\u00a0test & autoimprove stale product docs",
+    "source_link": "https://www.ycombinator.com/companies/quantstruct",
+    "one_liner": "AI documentation engineer \u2013\u00a0test & autoimprove stale product docs",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Outship",
+    "type": "B2B -> Recruiting and Talent",
+    "website": "https://outship.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Hire amazing engineers by seeing how they use AI",
+    "source_link": "https://www.ycombinator.com/companies/outship",
+    "one_liner": "Hire amazing engineers by seeing how they use AI",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Leaping AI",
+    "type": "B2B",
+    "website": "https://www.leapingai.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI voice and texting agents",
+    "source_link": "https://www.ycombinator.com/companies/leaping-ai",
+    "one_liner": "AI voice and texting agents",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Flowtel",
+    "type": "B2B -> Infrastructure",
+    "website": "https://flowtel.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The AI Voice agents for hotels",
+    "source_link": "https://www.ycombinator.com/companies/flowtel",
+    "one_liner": "The AI Voice agents for hotels",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Tweeks.io",
+    "type": "B2B -> Recruiting and Talent",
+    "website": "https://tweeks.io",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Lovable for Chrome Plugins",
+    "source_link": "https://www.ycombinator.com/companies/tweeksio",
+    "one_liner": "Lovable for Chrome Plugins",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Praxim",
+    "type": "B2B -> Productivity",
+    "website": "https://www.praxim.ai/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The agentic AI Word editor",
+    "source_link": "https://www.ycombinator.com/companies/praxim",
+    "one_liner": "The agentic AI Word editor",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Subimage",
+    "type": "B2B -> Security",
+    "website": "https://subimage.io",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The Open-Core Security Graph",
+    "source_link": "https://www.ycombinator.com/companies/subimage",
+    "one_liner": "The Open-Core Security Graph",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Bud",
+    "type": "B2B",
+    "website": "https://bud.app/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Agent with a computer",
+    "source_link": "https://www.ycombinator.com/companies/bud",
+    "one_liner": "Agent with a computer",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Subtrace",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://subtrace.dev",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Zero code network tracer",
+    "source_link": "https://www.ycombinator.com/companies/subtrace",
+    "one_liner": "Zero code network tracer",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Promptless",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://promptless.ai/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - An AI teammate that automatically updates your customer-facing docs",
+    "source_link": "https://www.ycombinator.com/companies/promptless",
+    "one_liner": "An AI teammate that automatically updates your customer-facing docs",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Dexto",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://www.dexto.ai/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AWS for AI Agents",
+    "source_link": "https://www.ycombinator.com/companies/dexto",
+    "one_liner": "AWS for AI Agents",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Contrario",
+    "type": "B2B -> Recruiting and Talent",
+    "website": "https://contrario.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI hiring platform powered by expert recruiters",
+    "source_link": "https://www.ycombinator.com/companies/contrario",
+    "one_liner": "AI hiring platform powered by expert recruiters",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Sublingual",
+    "type": "B2B",
+    "website": "https://sublingual.ai/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Daily productivity tracker",
+    "source_link": "https://www.ycombinator.com/companies/sublingual",
+    "one_liner": "Daily productivity tracker",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Rocketable",
+    "type": "B2B",
+    "website": "https://www.rocketable.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA; Remote) - The AI Maximalist Software Holding Company",
+    "source_link": "https://www.ycombinator.com/companies/rocketable",
+    "one_liner": "The AI Maximalist Software Holding Company",
+    "location": "San Francisco, CA, USA; Remote"
+  },
+  {
+    "business": "Verbiflow",
+    "type": "B2B",
+    "website": "https://verbiflow.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Outbound Sequencing Infrastructure for Startups",
+    "source_link": "https://www.ycombinator.com/companies/verbiflow",
+    "one_liner": "Outbound Sequencing Infrastructure for Startups",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "A1Base",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://www.a1base.com/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The social network layer for AI apps",
+    "source_link": "https://www.ycombinator.com/companies/a1base",
+    "one_liner": "The social network layer for AI apps",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Altrina",
+    "type": "B2B -> Productivity",
+    "website": "https://altrina.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The SOP Automation Platform",
+    "source_link": "https://www.ycombinator.com/companies/altrina",
+    "one_liner": "The SOP Automation Platform",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "a0.dev",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://a0.dev",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - We make mobile apps using AI.",
+    "source_link": "https://www.ycombinator.com/companies/a0-dev",
+    "one_liner": "We make mobile apps using AI.",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Trava",
+    "type": "B2B -> Supply Chain and Logistics",
+    "website": "https://www.usetrava.com/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI agents for global trade compliance",
+    "source_link": "https://www.ycombinator.com/companies/trava",
+    "one_liner": "AI agents for global trade compliance",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Elip AI",
+    "type": "B2B -> Recruiting and Talent",
+    "website": "https://tryelip.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Good matches have reasons.",
+    "source_link": "https://www.ycombinator.com/companies/elip-ai",
+    "one_liner": "Good matches have reasons.",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Caseflood.ai",
+    "type": "B2B -> Legal",
+    "website": "https://caseflood.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (Miami, FL, USA) - How elite law firms do intake",
+    "source_link": "https://www.ycombinator.com/companies/caseflood-ai",
+    "one_liner": "How elite law firms do intake",
+    "location": "Miami, FL, USA"
+  },
+  {
+    "business": "Weave",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://weaveos.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Weave builds models to observe and route token spend for engineering.",
+    "source_link": "https://www.ycombinator.com/companies/weave-3",
+    "one_liner": "Weave builds models to observe and route token spend for engineering.",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Ladder",
+    "type": "B2B",
+    "website": "https://ladderai.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI personal assistant for in-home sales",
+    "source_link": "https://www.ycombinator.com/companies/ladderai",
+    "one_liner": "AI personal assistant for in-home sales",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "SalesPatriot",
+    "type": "B2B -> Operations",
+    "website": "https://www.salespatriot.com/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Supply chain superintelligence for distribution and procurement",
+    "source_link": "https://www.ycombinator.com/companies/salespatriot",
+    "one_liner": "Supply chain superintelligence for distribution and procurement",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Paragon",
+    "type": "B2B -> Operations",
+    "website": "https://www.runparagon.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The AI Growth Engine for Industrials",
+    "source_link": "https://www.ycombinator.com/companies/deployparagon",
+    "one_liner": "The AI Growth Engine for Industrials",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "careCycle",
+    "type": "B2B",
+    "website": "https://www.careCycle.ai",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Voice AI teams for medicare agencies.",
+    "source_link": "https://www.ycombinator.com/companies/carecycle",
+    "one_liner": "Voice AI teams for medicare agencies.",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Adam",
+    "type": "B2B -> Engineering, Product and Design",
+    "website": "https://adam.new/",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI Powered CAD",
+    "source_link": "https://www.ycombinator.com/companies/adam",
+    "one_liner": "AI Powered CAD",
+    "location": "San Francisco, CA, USA"
+  },
+  {
+    "business": "Tergle",
+    "type": "B2B",
+    "website": "https://tergle.com",
+    "contact": "unverified",
+    "why_good_lead": "Funded US B2B AI/SaaS startup (New York City, NY, USA) - AI Agents for Audit",
+    "source_link": "https://www.ycombinator.com/companies/tergle",
+    "one_liner": "AI Agents for Audit",
+    "location": "New York City, NY, USA"
+  }
+]

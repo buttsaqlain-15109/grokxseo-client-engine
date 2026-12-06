@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrokXSeo Client Engine — 4 AI Employees Control Center</title>
+<style>
+  :root {
+    --bg: #0b0d17;
+    --card: #121629;
+    --card-2: #171c34;
+    --border: #252c4a;
+    --text: #eef1ff;
+    --muted: #9aa3c7;
+    --cyan: #38bdf8;
+    --purple: #a78bfa;
+    --pink: #f472b6;
+    --amber: #fbbf24;
+    --green: #34d399;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #1b1640 0%, var(--bg) 45%);
+    color: var(--text); line-height: 1.5; min-height: 100vh;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+    gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px;
+  }
+  .eyebrow { color: var(--cyan); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+  h1 { margin: 6px 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  .sub a { color: var(--cyan); text-decoration: none; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  button.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; color: #fff; }
+  button.copied { background: #065f46; border-color: var(--green); color: #ecfdf5; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .stat-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  .tab { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .tab.active { background: var(--card-2); color: var(--text); border-color: var(--cyan); }
+  .search {
+    margin-left: auto; background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 8px; font-size: 13px; min-width: 220px;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .lead {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    display: grid; grid-template-columns: 1.1fr 1.3fr; gap: 18px;
+  }
+  @media (max-width: 900px) { .lead { grid-template-columns: 1fr; } }
+  .lead.sent-row { border-color: rgba(52, 211, 153, 0.35); }
+  .lead-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .lead-name { font-size: 18px; font-weight: 700; margin: 0; }
+  .lead-type { font-size: 12px; color: var(--purple); margin-top: 2px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600;
+    background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.ok { color: var(--green); border-color: rgba(52,211,153,.35); }
+  .badge.gap { color: var(--amber); border-color: rgba(251,191,36,.35); }
+  .badge.email { color: var(--cyan); border-color: rgba(56,189,248,.35); }
+  .meta-line { font-size: 13px; color: var(--muted); margin: 4px 0; word-break: break-word; }
+  .meta-line a { color: var(--cyan); text-decoration: none; }
+  .problems {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border); font-size: 12.5px; color: #d6dcf5;
+  }
+  .problems div + div { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+
+  .msg-box { display: flex; flex-direction: column; gap: 10px; }
+  .msg-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  textarea.msg {
+    width: 100%; min-height: 112px; resize: vertical; background: #0d1020; color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 13.5px;
+    font-family: inherit; line-height: 1.5;
+  }
+  textarea.msg:focus { outline: none; border-color: var(--cyan); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .checks { display: flex; gap: 14px; align-items: center; font-size: 13px; }
+  .checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .reply-input {
+    width: 100%; background: #0d1020; border: 1px solid var(--border); color: var(--text);
+    padding: 7px 10px; border-radius: 8px; font-size: 12.5px;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .playbook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .pb-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .pb-card h3 { margin: 0 0 10px; font-size: 16px; color: var(--cyan); }
+  .pb-opt { background: #0d1020; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+  .pb-opt-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--green); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .safety-bar {
+    background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #dbeafe; margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">GrokXSeo · Client Engine · Batch 1 (US B2B SaaS &amp; AI Startups)</div>
+      <h1>4 AI Employees Control Center</h1>
+      <p class="sub">High-Authority Publications &amp; Digital PR for <a href="https://us.grokxseo.online/" target="_blank">us.grokxseo.online</a> · 20 Live-Verified Leads</p>
+    </div>
+    <div class="actions">
+      <button onclick="switchView('leads')" id="btnLeads" class="primary">📋 Leads &amp; Outreach (20)</button>
+      <button onclick="switchView('closer')" id="btnCloser">🤝 Closer Playbook</button>
+      <button onclick="exportCSV()">⬇️ Export CSV (Google Sheets)</button>
+    </div>
+  </header>
+
+  <div class="safety-bar">
+    <strong>Daily Safety Rules (from Guide):</strong> Send <strong>10–15 messages/day</strong> manually after reading each one. Never auto-send or bulk-blast. Only message public business contacts during working hours. If someone says "No", send one polite thank-you and stop.
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total Verified Leads</div><div class="stat-val" id="sTotal">20</div><div class="stat-note">100% live HTTP 200 audited</div></div>
+    <div class="stat"><div class="stat-label">Direct Emails Found</div><div class="stat-val" id="sEmails">0</div><div class="stat-note">Public site emails</div></div>
+    <div class="stat"><div class="stat-label">Sent</div><div class="stat-val" id="sSent">0</div><div class="stat-note">Target: 10–15/day</div></div>
+    <div class="stat"><div class="stat-label">Replies Logged</div><div class="stat-val" id="sReplies">0</div><div class="stat-note">Use Closer tab on reply</div></div>
+    <div class="stat"><div class="stat-label">Calls Booked</div><div class="stat-val" id="sCalls">0</div><div class="stat-note">Goal: 15-min strategy call</div></div>
+  </div>
+
+  <div id="viewLeads" class="panel active">
+    <div class="tabs">
+      <button class="tab active" onclick="setFilter('all', this)">All (20)</button>
+      <button class="tab" onclick="setFilter('email', this)">Direct Email</button>
+      <button class="tab" onclick="setFilter('unsent', this)">Not Sent</button>
+      <button class="tab" onclick="setFilter('sent', this)">Sent</button>
+      <button class="tab" onclick="setFilter('replied', this)">Replied</button>
+      <input type="text" class="search" id="searchBox" placeholder="Search business, niche, contact..." oninput="renderLeads()">
+    </div>
+    <div class="grid" id="leadGrid"></div>
+  </div>
+
+  <div id="viewCloser" class="panel">
+    <div class="playbook-grid">
+      <div class="pb-card">
+        <h3>1. "How much does it cost?"</h3>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Option A · Direct &amp; Transparent (Recommended)</span><button onclick="copyText(this, 'Happy to share — vetted niche publications start from $19, a single Tier-1 placement (like Yahoo Finance or AP) is $990 one-off, and ongoing retainers run $1,500–$3,000/mo, all backed by a 90-day money-back guarantee. Want to hop on a quick 15-min call so I can match the best outlets to your budget and goals? You can pick a slot at https://us.grokxseo.online/ or reply with a time that works.')">Copy</button></div>
+          Happy to share — vetted niche publications start from $19, a single Tier-1 placement (like Yahoo Finance or AP) is $990 one-off, and ongoing retainers run $1,500–$3,000/mo, all backed by a 90-day money-back guarantee. Want to hop on a quick 15-min call so I can match the best outlets to your budget and goals? You can pick a slot at https://us.grokxseo.online/ or reply with a time that works.
+        </div>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Option B · Consultative</span><button onclick="copyText(this, 'Pricing depends on the outlet tier — starter high-DA sites start at $19, single Tier-1 features (Yahoo Finance / AP) are $990 flat, and Tier-1 retainers (Forbes/Bloomberg/Business Insider) run $1,500–$3,000/mo with full editorial sign-off. If you share your main goal (SEO backlinks, AI search citations, or Tier-1 logos), we can narrow down exact outlets in a quick 15-min chat.')">Copy</button></div>
+          Pricing depends on the outlet tier — starter high-DA sites start at $19, single Tier-1 features (Yahoo Finance / AP) are $990 flat, and Tier-1 retainers (Forbes/Bloomberg/Business Insider) run $1,500–$3,000/mo with full editorial sign-off. If you share your main goal (SEO backlinks, AI search citations, or Tier-1 logos), we can narrow down exact outlets in a quick 15-min chat.
+        </div>
+      </div>
+
+      <div class="pb-card">
+        <h3>2. "Send me your publication list / examples"</h3>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Option A · Live Catalog + Soft CTA (Recommended)</span><button onclick="copyText(this, 'Sure thing — you can browse our live catalog of 2,125+ vetted outlets (filterable by DA/DR, AI-cited, and price) right here: https://us.grokxseo.online/#publications. If you tell me whether your priority is SEO rankings, AI search citations, or Tier-1 brand proof, I can also pull 3–5 best-fit outlets and walk you through them in a quick 10–15 min call.')">Copy</button></div>
+          Sure thing — you can browse our live catalog of 2,125+ vetted outlets (filterable by DA/DR, AI-cited, and price) right here: https://us.grokxseo.online/#publications. If you tell me whether your priority is SEO rankings, AI search citations, or Tier-1 brand proof, I can also pull 3–5 best-fit outlets and walk you through them in a quick 10–15 min call.
+        </div>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Option B · Curated Shortlist</span><button onclick="copyText(this, 'Absolutely! Rather than overwhelming you with 2,125+ outlets, I can send a tailored shortlist of 5 high-DA / AI-indexed publications that fit your exact niche. Would you prefer a quick 15-min call to review them together, or should I email the shortlist first?')">Copy</button></div>
+          Absolutely! Rather than overwhelming you with 2,125+ outlets, I can send a tailored shortlist of 5 high-DA / AI-indexed publications that fit your exact niche. Would you prefer a quick 15-min call to review them together, or should I email the shortlist first?
+        </div>
+      </div>
+
+      <div class="pb-card">
+        <h3>3. "Sounds interesting, tell me more"</h3>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Option A · 3-Step Summary + Booking (Recommended)</span><button onclick="copyText(this, 'Glad it resonates! It is simple: (1) you pick the exact outlet(s) and flat fee upfront, (2) our journalists draft the article and you get 100% final sign-off, and (3) it goes live & Google-indexed in 48–72h (3–5 days for Tier-1) backed by our 90-day money-back guarantee. Want to grab a 15-min slot at https://us.grokxseo.online/ to map out the best outlets for your brand?')">Copy</button></div>
+          Glad it resonates! It is simple: (1) you pick the exact outlet(s) and flat fee upfront, (2) our journalists draft the article and you get 100% final sign-off, and (3) it goes live &amp; Google-indexed in 48–72h (3–5 days for Tier-1) backed by our 90-day money-back guarantee. Want to grab a 15-min slot at https://us.grokxseo.online/ to map out the best outlets for your brand?
+        </div>
+      </div>
+
+      <div class="pb-card">
+        <h3>4. "Not right now" / "No thanks"</h3>
+        <div class="pb-opt">
+          <div class="pb-opt-title"><span>Polite Close (No Follow-Up!)</span><button onclick="copyText(this, 'Totally understand — thanks for the quick reply! Wishing you and the team a great quarter ahead.')">Copy</button></div>
+          Totally understand — thanks for the quick reply! Wishing you and the team a great quarter ahead.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const INITIAL_LEADS = [{"business": "YouShift", "type": "B2B -> Human Resources", "website": "https://www.youshift.com/", "source_link": "https://www.ycombinator.com/companies/youshift", "why_good_lead": "Funded US B2B AI/SaaS startup (New York City, NY, USA) - The OS for hospital workforce management", "verified": true, "http_status": "200", "title": "YouShift - The OS for Healthcare Workforce", "meta_description": "YouShift is healthcare staff scheduling software. One record carries the assignment from the scheduling rule through worked time to gross pay, with AI agents coordinating the day-to-day.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "info@you-shift.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Limited third-party high-DA editorial citations backing organic search authority (Benefit: guaranteed placements on AI-indexed news sites drive stronger Google & LLM visibility).", "error": null, "message": "Hi YouShift team — love what you're building as the OS for healthcare workforce management. I noticed your homepage doesn't showcase any Tier-1 press logos yet. We place founders in guaranteed high-authority outlets like Yahoo Finance and AP within 48–72h with full editorial sign-off and a 90-day money-back SLA. Open to a quick 10-min chat?", "word_count": 55, "sent": "No", "reply": "", "call": "No"}, {"business": "Quantstruct", "type": "B2B", "website": "https://quantstruct.com/", "source_link": "https://www.ycombinator.com/companies/quantstruct", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI documentation engineer – test & autoimprove stale product docs", "verified": true, "http_status": "200", "title": "Quantstruct", "meta_description": "Robots for linen handling, bed turnover, and bathroom cleaning.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "founders@quantstruct.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Missing Organization JSON-LD / authoritative sameAs citations in site markup (Benefit: AI-cited high-DA press helps ChatGPT, Perplexity & Google AI Overviews cite your brand).", "error": null, "message": "Hi Quantstruct founders — auto-testing and updating stale product docs with AI is a super practical angle. When I checked your site, I didn't see third-party media coverage or Organization entity schema backing your brand in AI search. We secure guaranteed placements on AI-cited high-DA outlets in 48–72h with full approval. Want me to send 3 matching outlets?", "word_count": 58, "sent": "No", "reply": "", "call": "No"}, {"business": "Tweeks.io", "type": "B2B -> Recruiting and Talent", "website": "https://www.tweeks.io/", "source_link": "https://www.ycombinator.com/companies/tweeksio", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Lovable for Chrome Plugins", "verified": true, "http_status": "200", "title": "Discover Tweeks - Web Modifications", "meta_description": "Browse and install browser modifications that customize how websites work. Remove distractions, add features, and make the web work exactly how you want. No coding required.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "contact@tweeks.io", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Tweeks.io team — building web modifications and Chrome plugins with AI is a neat niche. I checked your site and noticed there's no press section or Tier-1 media validation yet. We help SaaS teams land guaranteed editorial features on high-DA publications (live in 48–72h, 100% sign-off, 90-day guarantee) to boost SEO and buyer trust. Worth a quick 10-min call?", "word_count": 60, "sent": "No", "reply": "", "call": "No"}, {"business": "Promptless", "type": "B2B -> Engineering, Product and Design", "website": "https://promptless.ai/", "source_link": "https://www.ycombinator.com/companies/promptless", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - An AI teammate that automatically updates your customer-facing docs", "verified": true, "http_status": "200", "title": "Continuously improve your AI workforce and docs | Promptless Documentation", "meta_description": "Turn agent session traces and product changes into governed improvements to your agent instructions and customer-facing docs.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": ["fortune"], "has_org_schema": false, "has_same_as": false, "public_contact": "help@gopromptless.ai", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Promptless team — keeping customer-facing docs continuously updated with AI solves a real pain for fast-shipping teams. I noticed your site doesn't currently feature a press page or third-party media citations that AI search engines pick up. We deliver guaranteed placements on 1,591+ AI-indexed publications in 48–72h with full draft approval. Open to a quick 10-min chat?", "word_count": 58, "sent": "No", "reply": "", "call": "No"}, {"business": "Dexto", "type": "B2B -> Engineering, Product and Design", "website": "https://www.dexto.ai/", "source_link": "https://www.ycombinator.com/companies/dexto", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AWS for AI Agents", "verified": true, "http_status": "200", "title": "Dexto — The operating system for AI-native companies", "meta_description": "Dexto is the operating system for AI-native companies. Give it a goal and a team of agents works on it at once, with one shared memory.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "founders@dexto.ai", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Dexto founders — positioning as the operating system for AI-native companies is bold and timely. Checking your homepage, I didn't spot any 'As Seen In' media proof or pressroom yet. We help AI startups land guaranteed Tier-1 features (Yahoo Finance, AP, Business Insider) in 2–5 days with 100% editorial sign-off. Want 3 tailored outlet options?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "A1Base", "type": "B2B -> Engineering, Product and Design", "website": "https://a1base.com/", "source_link": "https://www.ycombinator.com/companies/a1base", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The social network layer for AI apps", "verified": true, "http_status": "200", "title": "A1Base — Social networks for people, made better with AI", "meta_description": "With a human-first mindset, A1Base researches and builds consumer AI products for how people connect, create, and belong.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "founders@a1base.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi A1Base founders — building the social network layer for AI apps is a really interesting space. I checked a1base.com and noticed there's no press section or Tier-1 media validation visible on the homepage yet. We get startups published on guaranteed high-DA, AI-cited news sites within 48–72h with full copy approval. Open to a brief 10-min call?", "word_count": 57, "sent": "No", "reply": "", "call": "No"}, {"business": "Trava", "type": "B2B -> Supply Chain and Logistics", "website": "https://www.usetrava.com/", "source_link": "https://www.ycombinator.com/companies/trava", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI agents for global trade compliance", "verified": true, "http_status": "200", "title": "Trava | Protect Your Margin on Every Import", "meta_description": "Trava is the AI compliance platform built for global trade, helping importers protect margin, reduce risk, and scale with confidence.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "founders@usetrava.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Trava founders — protecting importer margins with AI trade compliance agents is a high-trust B2B sale. I noticed your site doesn't show third-party press logos or a newsroom yet, which enterprise buyers often check. We secure guaranteed editorial placements on major business outlets in 48–72h with full sign-off and a 90-day guarantee. Quick 10-min chat?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "Elip AI", "type": "B2B -> Recruiting and Talent", "website": "https://tryelip.ai/", "source_link": "https://www.ycombinator.com/companies/elip-ai", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Good matches have reasons.", "verified": true, "http_status": "200", "title": "Elip: your AI career agent", "meta_description": "Find jobs with an AI career agent that remembers what matters to you, explains each match and updates as your plans change. Free for candidates.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "gaurav@tryelip.ai", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Limited third-party high-DA editorial citations backing organic search authority (Benefit: guaranteed placements on AI-indexed news sites drive stronger Google & LLM visibility).", "error": null, "message": "Hi Gaurav — love the concept behind Elip as an AI career agent. I took a look at tryelip.ai and didn't see any 'Featured In' Tier-1 press validation on the homepage yet. We place startups in guaranteed high-authority publications (Yahoo Finance, AP, and AI-cited outlets) in 48–72h with full editorial approval. Open to a 10-min call?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "Ladder", "type": "B2B", "website": "https://ladderai.com/", "source_link": "https://www.ycombinator.com/companies/ladderai", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI personal assistant for in-home sales", "verified": true, "http_status": "200", "title": "Ladder AI: Personal AI Assistant for Home Services Sales Reps", "meta_description": "Ladder is the AI assistant for in-home sales reps at roofing, HVAC, window and remodeling companies. It coaches and handles follow-ups. Pay per sold project.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "hey@ladderai.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Ladder AI team — an AI personal assistant for home services sales is a sharp vertical focus. I noticed your site doesn't currently highlight third-party press or a newsroom to reinforce credibility with new buyers. We deliver guaranteed high-DA editorial features live in 48–72h with 100% draft approval and a 90-day money-back SLA. Worth a 10-min chat?", "word_count": 58, "sent": "No", "reply": "", "call": "No"}, {"business": "Paragon", "type": "B2B -> Operations", "website": "https://www.runparagon.com/", "source_link": "https://www.ycombinator.com/companies/deployparagon", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The AI Growth Engine for Industrials", "verified": true, "http_status": "200", "title": "AI Industrial Automation Platform for Manufacturing & Distribution | Paragon", "meta_description": "Automate your industrial operations with Paragon's AI platform. Streamline order processing, customer engagement, and demand forecasting for manufacturers and distributors.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "support@runparagon.com", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Limited third-party high-DA editorial citations backing organic search authority (Benefit: guaranteed placements on AI-indexed news sites drive stronger Google & LLM visibility).", "error": null, "message": "Hi Paragon team — building an AI industrial automation platform for manufacturing and distribution is a big enterprise play. I checked runparagon.com and didn't see visible Tier-1 media logos on the homepage yet. We secure guaranteed placements on major business and AI-indexed publications in 2–5 days with full editorial sign-off. Open to a quick 10-min call?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "Adam", "type": "B2B -> Engineering, Product and Design", "website": "https://adam.new/", "source_link": "https://www.ycombinator.com/companies/adam", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI Powered CAD", "verified": true, "http_status": "200", "title": "Adam | AI CAD for Mechanical Engineers", "meta_description": "Create and edit CAD models with Adam, your AI mechanical engineer. Work across all professional CAD software, from part design to engineering drawings.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "founders@adam.new", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Adam founders — AI CAD for mechanical engineers is a standout product. When I looked at adam.new, I noticed there's no press page or 'As Seen In' media validation on the homepage yet. We place founders in guaranteed high-DA, AI-cited outlets within 48–72h with 100% editorial sign-off and a 90-day guarantee. Want to see 3 fitting outlets?", "word_count": 58, "sent": "No", "reply": "", "call": "No"}, {"business": "Overstand Labs", "type": "B2B -> Analytics", "website": "https://overstandlabs.com/", "source_link": "https://www.ycombinator.com/companies/overstand-labs", "why_good_lead": "Funded US B2B AI/SaaS startup (New York City, NY, USA) - Navigate any set of data - no matter how large - in minutes.", "verified": true, "http_status": "200", "title": "AI Transformation Diligence for Private Equity | Overstand Labs", "meta_description": "Before close, Overstand engineers find where AI could improve a business and what it’s worth. After close, they build it onsite.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "https://overstandlabs.com/contact", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Overstand Labs team — AI transformation diligence for private equity requires instant executive credibility. I checked overstandlabs.com and noticed there's no pressroom or Tier-1 media validation shown on the homepage yet. We arrange guaranteed editorial features in finance and business mastheads in 2–5 days with full copy approval. Open to a quick 10-min chat?", "word_count": 55, "sent": "No", "reply": "", "call": "No"}, {"business": "Delineate", "type": "B2B -> Engineering, Product and Design", "website": "https://delineate.pro/", "source_link": "https://www.ycombinator.com/companies/delineate", "why_good_lead": "Funded US B2B AI/SaaS startup (Boston, MA, USA; Remote) - Agents for Accelerated Clinical Trial Design", "verified": true, "http_status": "200", "title": "Delineate — Quantitative evidence for consequential decisions", "meta_description": "Delineate creates models from the totality of available evidence — in any therapeutic area — so development, regulatory, and commercial teams act on quantitative evidence in a fraction of the time.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "https://delineate.pro (contact via site)", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Missing Organization JSON-LD / authoritative sameAs citations in site markup (Benefit: AI-cited high-DA press helps ChatGPT, Perplexity & Google AI Overviews cite your brand).", "error": null, "message": "Hi Delineate team — accelerating clinical trial design with quantitative AI agents is high-stakes work. I noticed your site lacks visible Tier-1 press proof and Organization schema for AI search citations. We secure guaranteed editorial placements on high-authority, AI-indexed outlets in 48–72h with 100% editorial sign-off and a 90-day SLA. Worth a brief 10-min call?", "word_count": 55, "sent": "No", "reply": "", "call": "No"}, {"business": "Onlook", "type": "B2B -> Engineering, Product and Design", "website": "https://www.onlook.com/", "source_link": "https://www.ycombinator.com/companies/onlook", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The Developer tool for Designers", "verified": true, "http_status": "200", "title": "Onlook — The Developer Tool for Visual Engineers", "meta_description": "Onlook is a free, local-first editor where designers craft exceptional experiences in code.", "has_press_page_link": true, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "https://www.onlook.com (contact via site)", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "Missing Organization JSON-LD / authoritative sameAs citations in site markup (Benefit: AI-cited high-DA press helps ChatGPT, Perplexity & Google AI Overviews cite your brand).", "error": null, "message": "Hi Onlook team — building the developer tool for visual engineers has great momentum. Checking onlook.com, I noticed there's no 'As Seen In' media bar or Organization entity schema reinforcing AI search citations yet. We deliver guaranteed features on high-DA, AI-cited tech and business outlets in 48–72h with full approval. Open to a 10-min chat?", "word_count": 55, "sent": "No", "reply": "", "call": "No"}, {"business": "Outship", "type": "B2B -> Recruiting and Talent", "website": "https://outship.ai/", "source_link": "https://www.ycombinator.com/companies/outship", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Hire amazing engineers by seeing how they use AI", "verified": true, "http_status": "200", "title": "Outship: Hire amazing engineers by seeing how they use AI", "meta_description": "Outship is a recruiting platform that records and analyzes how engineering candidates use coding agents. Import a task repo from GitHub and send an invite link for a take home or an interview. We spin up a cloud workspac", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "https://outship.ai (contact via site)", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Outship team — evaluating engineers by how they actually use AI is a smart recruiting angle. I noticed outship.ai doesn't currently have a press page, media logos, or Organization schema for AI search visibility. We place startups on guaranteed high-DA, AI-indexed publications in 48–72h with full editorial sign-off. Want 3 relevant outlet ideas?", "word_count": 54, "sent": "No", "reply": "", "call": "No"}, {"business": "Leaping AI", "type": "B2B", "website": "https://leapingai.com/", "source_link": "https://www.ycombinator.com/companies/leaping-ai", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI voice and texting agents", "verified": true, "http_status": "200", "title": "Leaping AI | Better call center with voice AI", "meta_description": "Deploy enterprise-grade AI voice agents with Leaping AI to automate customer service and appointment booking calls. Trusted by leading companies such as Eurowings and Thompson Creek Window Company.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "https://leapingai.com/#book-a-demo", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Leaping AI team — voice AI for enterprise call centers is a crowded space where third-party trust matters. I checked leapingai.com and didn't see a press page or Tier-1 media logos on the homepage yet. We deliver guaranteed editorial placements (Yahoo Finance, AP, Business Insider) in 2–5 days with 100% sign-off. Open to a 10-min call?", "word_count": 57, "sent": "No", "reply": "", "call": "No"}, {"business": "Flowtel", "type": "B2B -> Infrastructure", "website": "https://www.flowtel.ai/", "source_link": "https://www.ycombinator.com/companies/flowtel", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - The AI Voice agents for hotels", "verified": true, "http_status": "200", "title": "Flowtel: The AI Operating Layer for Hospitality", "meta_description": "Flowtel answers every guest call and runs your properties on one live surface: Lila the AI voice agent, Hotel OS, Management Company OS, and custom AI in production in 30 days with forward-deployed engineers.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": true, "has_same_as": true, "public_contact": "https://www.flowtel.ai/book-demo", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Flowtel team — building the AI operating layer for hospitality is a clear vertical opportunity. I checked flowtel.ai and noticed there's no pressroom or 'As Seen In' media validation on the homepage yet. We secure guaranteed high-authority publications live in 48–72h with full draft approval and a 90-day money-back SLA. Worth a quick 10-min chat?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "Contrario", "type": "B2B -> Recruiting and Talent", "website": "https://www.contrario.ai/", "source_link": "https://www.ycombinator.com/companies/contrario", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - AI hiring platform powered by expert recruiters", "verified": true, "http_status": "200", "title": "Contrario | AI Recruiting Platform", "meta_description": "Contrario is the AI Recruiting Platform powered by expert recruiters. Trusted by companies at every stage for their most critical hires.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "https://www.contrario.ai/book-a-demo", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Contrario team — pairing an AI hiring platform with expert recruiters is a strong positioning angle. I noticed contrario.ai doesn't show a press section, media logos, or Organization schema for AI search visibility yet. We place startups in guaranteed high-DA, AI-cited outlets in 48–72h with full editorial approval. Open to a 10-min chat?", "word_count": 54, "sent": "No", "reply": "", "call": "No"}, {"business": "a0.dev", "type": "B2B -> Engineering, Product and Design", "website": "https://a0.dev/", "source_link": "https://www.ycombinator.com/companies/a0-dev", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - We make mobile apps using AI.", "verified": true, "http_status": "200", "title": "a0.dev - Ship Mobile Apps to App Store & Google Play with AI", "meta_description": "World's fastest iOS & Android app builder. Production-ready mobile apps that deploy directly to App Store & Google Play in minutes.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": [], "has_org_schema": false, "has_same_as": false, "public_contact": "https://a0.dev/contact", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi a0.dev team — shipping mobile apps to the App Store and Google Play with AI is a compelling promise. I checked a0.dev and noticed there's no press page, Tier-1 media proof, or Organization schema yet. We secure guaranteed high-DA, AI-indexed editorial features in 48–72h with 100% sign-off and a 90-day guarantee. Want 3 matching outlets?", "word_count": 56, "sent": "No", "reply": "", "call": "No"}, {"business": "Weave", "type": "B2B -> Engineering, Product and Design", "website": "https://weaveos.com/", "source_link": "https://www.ycombinator.com/companies/weave-3", "why_good_lead": "Funded US B2B AI/SaaS startup (San Francisco, CA, USA) - Weave builds models to observe and route token spend for engineering.", "verified": true, "http_status": "200", "title": "Weave - AI to measure engineers and agents", "meta_description": "Weave combines LLMs and domain-specific machine learning to understand engineering work. We understand how much work was done, how good it is, and how AI contributed.", "has_press_page_link": false, "has_as_seen_in": false, "mentioned_mastheads": ["fortune"], "has_org_schema": true, "has_same_as": true, "public_contact": "https://weaveos.com/demo", "problem_1": "No visible 'As Seen In' or Tier-1 media validation on homepage (Benefit: third-party editorial press lifts enterprise buyer & investor trust).", "problem_2": "No dedicated Press / Newsroom page linked from homepage (Benefit: indexed press coverage strengthens Google rankings & brand credibility).", "error": null, "message": "Hi Weave team — measuring engineering teams and AI agents is a timely category. I checked weaveos.com and noticed there's no pressroom or 'As Seen In' media validation on the homepage yet. We place B2B startups in guaranteed Tier-1 and AI-cited publications within 48–72h with full editorial sign-off. Open to a quick 10-min call?", "word_count": 54, "sent": "No", "reply": "", "call": "No"}];
+const STORAGE_KEY = "grokxseo_client_engine_batch1_v1";
+let currentFilter = "all";
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (Array.isArray(saved) && saved.length === INITIAL_LEADS.length) return saved;
+  } catch (e) {}
+  return INITIAL_LEADS.map(l => ({ ...l }));
+}
+
+let leads = loadState();
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById("sTotal").textContent = leads.length;
+  document.getElementById("sEmails").textContent = leads.filter(l => l.public_contact.includes("@")).length;
+  document.getElementById("sSent").textContent = leads.filter(l => l.sent === "Yes").length;
+  document.getElementById("sReplies").textContent = leads.filter(l => (l.reply || "").trim().length > 0).length;
+  document.getElementById("sCalls").textContent = leads.filter(l => l.call === "Yes").length;
+}
+
+function switchView(view) {
+  document.getElementById("viewLeads").classList.toggle("active", view === "leads");
+  document.getElementById("viewCloser").classList.toggle("active", view === "closer");
+  document.getElementById("btnLeads").classList.toggle("primary", view === "leads");
+  document.getElementById("btnCloser").classList.toggle("primary", view === "closer");
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderLeads();
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+}
+
+function wordCount(s) {
+  return (s || "").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1400);
+  });
+}
+
+function renderLeads() {
+  const q = (document.getElementById("searchBox").value || "").toLowerCase();
+  const grid = document.getElementById("leadGrid");
+  const filtered = leads.map((l, idx) => ({ l, idx })).filter(({ l }) => {
+    if (currentFilter === "email" && !l.public_contact.includes("@")) return false;
+    if (currentFilter === "unsent" && l.sent === "Yes") return false;
+    if (currentFilter === "sent" && l.sent !== "Yes") return false;
+    if (currentFilter === "replied" && !(l.reply || "").trim()) return false;
+    if (q) {
+      const hay = `${l.business} ${l.type} ${l.website} ${l.public_contact} ${l.message}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  grid.innerHTML = filtered.map(({ l, idx }) => {
+    const wc = wordCount(l.message);
+    const isEmail = l.public_contact.includes("@");
+    return `
+      <div class="lead ${l.sent === "Yes" ? "sent-row" : ""}">
+        <div>
+          <div class="lead-head">
+            <div>
+              <h2 class="lead-name">${idx + 1}. ${esc(l.business)}</h2>
+              <div class="lead-type">${esc(l.type)}</div>
+            </div>
+            <span class="badge ok">HTTP ${esc(l.http_status)} Verified</span>
+          </div>
+          <div class="badges">
+            <span class="badge ${isEmail ? "email" : ""}">${isEmail ? "Direct Email" : "Contact Page"}</span>
+            <span class="badge ${l.has_as_seen_in ? "ok" : "gap"}">${l.has_as_seen_in ? "Has Press Logos" : "No Tier-1 Logos"}</span>
+            <span class="badge ${l.has_press_page_link ? "ok" : "gap"}">${l.has_press_page_link ? "Has Press Link" : "No Pressroom"}</span>
+            <span class="badge ${l.has_org_schema ? "ok" : "gap"}">${l.has_org_schema ? "Org Schema" : "No Org Schema"}</span>
+          </div>
+          <div class="meta-line"><strong>Website:</strong> <a href="${esc(l.website)}" target="_blank">${esc(l.website)}</a></div>
+          <div class="meta-line"><strong>Contact:</strong> ${isEmail ? `<a href="mailto:${esc(l.public_contact)}">${esc(l.public_contact)}</a>` : `<a href="${esc(l.website)}" target="_blank">${esc(l.public_contact)}</a>`} <button style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="copyText(this, ${JSON.stringify(l.public_contact)})">Copy</button></div>
+          <div class="meta-line"><strong>Source:</strong> <a href="${esc(l.source_link)}" target="_blank">YC Directory Profile</a></div>
+          <div class="problems">
+            <div><strong>Problem 1:</strong> ${esc(l.problem_1)}</div>
+            <div><strong>Problem 2:</strong> ${esc(l.problem_2)}</div>
+          </div>
+        </div>
+        <div class="msg-box">
+          <div class="msg-head">
+            <span>✍️ Personalized Outreach Message</span>
+            <span id="wc-${idx}" style="color:${wc <= 60 ? 'var(--green)' : 'var(--red)'}">${wc} / 60 words</span>
+          </div>
+          <textarea class="msg" oninput="updateMsg(${idx}, this.value)">${esc(l.message)}</textarea>
+          <div class="controls">
+            <div class="checks">
+              <label><input type="checkbox" ${l.sent === "Yes" ? "checked" : ""} onchange="toggleField(${idx}, 'sent', this.checked)"> Sent?</label>
+              <label><input type="checkbox" ${l.call === "Yes" ? "checked" : ""} onchange="toggleField(${idx}, 'call', this.checked)"> Call Booked?</label>
+            </div>
+            <button class="primary" onclick="copyText(this, leads[${idx}].message)">Copy Message</button>
+          </div>
+          <input class="reply-input" placeholder="Paste prospect reply here (then open Closer Playbook)..." value="${esc(l.reply)}" oninput="updateReply(${idx}, this.value)">
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateMsg(idx, val) {
+  leads[idx].message = val;
+  const wc = wordCount(val);
+  const el = document.getElementById(`wc-${idx}`);
+  if (el) {
+    el.textContent = `${wc} / 60 words`;
+    el.style.color = wc <= 60 ? "var(--green)" : "var(--red)";
+  }
+  saveState();
+}
+
+function toggleField(idx, field, checked) {
+  leads[idx][field] = checked ? "Yes" : "No";
+  saveState();
+  renderLeads();
+}
+
+function updateReply(idx, val) {
+  leads[idx].reply = val;
+  saveState();
+}
+
+function exportCSV() {
+  const headers = ["Business","Type","Website","Contact (public)","Problems","Message","Word Count","Sent?","Reply","Call","Source Link"];
+  const rows = leads.map(l => [
+    l.business, l.type, l.website, l.public_contact,
+    `1) ${l.problem_1} | 2) ${l.problem_2}`,
+    l.message, wordCount(l.message), l.sent, l.reply || "", l.call, l.source_link
+  ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  const csv = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "grokxseo_client_engine_tracker.csv"; a.click();
+  URL.revokeObjectURL(url);
+}
+
+updateStats();
+renderLeads();
+</script>
+</body>
+</html>
