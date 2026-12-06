@@ -1,5 +1,13 @@
 {
   "name": "grokxseo-client-engine",
   "compatibility_date": "2026-12-06",
-  "pages_build_output_dir": "./dashboard"
+  "pages_build_output_dir": "./dashboard",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "grokxseo-client-engine-db",
+      "database_id": "845761bc-d5e2-4e29-94d1-681bb17a45fb",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
