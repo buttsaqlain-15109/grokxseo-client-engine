@@ -815,11 +815,11 @@ export async function analyzeReplyWithCloser(env, leadId, rawReply) {
   } else if (/\b(not interested|no thanks|pass|no need|don't need)\b/.test(low) || low === "no" || low === "no.") {
     classification = "Not interested";
     triggerDnc = true;
-  } else if (/\b(white[- ]label|resell|agency partner|wholesale|clients)\b/.test(low)) {
+  } else if (/\b(white[- ]label|resell|agency partner|wholesale|clients?)\b/.test(low)) {
     classification = "Asking about white-label services";
-  } else if (/\b(price|pricing|cost|rate|budget|how much|quote|fee)\b/.test(low)) {
+  } else if (/\b(prices?|pricing|costs?|rates?|budgets?|how much|quotes?|fees?)\b/.test(low)) {
     classification = "Requesting pricing";
-  } else if (/\b(sample|example|live link|portfolio|list|catalog|outlets|sites)\b/.test(low)) {
+  } else if (/\b(samples?|examples?|live links?|portfolio|lists?|catalog|outlets?|sites?)\b/.test(low)) {
     classification = "Asking for samples";
   } else if (/\b(quality|da|dr|dofollow|no-follow|sponsored|index|traffic|metrics)\b/.test(low)) {
     classification = "Asking about publisher quality";
