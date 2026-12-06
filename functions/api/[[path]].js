@@ -116,38 +116,66 @@ export async function onRequest(context) {
       return json({ error: "Forbidden: viewer role is read-only." }, 403);
     }
 
-    // ===== 1. OVERVIEW METRICS (100% REAL D1 COUNTS) =====
+    // ===== 1. OVERVIEW METRICS (100% REAL OPERATIONAL D1 COUNTS) =====
     if (path === "overview" && method === "GET") {
       const stats = await env.DB.prepare(`
         SELECT
-          (SELECT COUNT(*) FROM leads) as total_leads,
-          (SELECT COUNT(*) FROM leads WHERE date(created_at) = date('now')) as new_leads_today,
-          (SELECT COUNT(*) FROM leads WHERE verification_status IN ('Approved','Approved with limitations')) as verified_leads,
-          (SELECT COUNT(*) FROM leads WHERE verification_status = 'Approved') as approved_leads,
-          (SELECT COUNT(*) FROM leads WHERE verification_status = 'Rejected') as rejected_leads,
-          (SELECT COUNT(*) FROM leads WHERE business_type = 'agency' AND verification_status IN ('Approved','Approved with limitations')) as qualified_agencies,
-          (SELECT COUNT(*) FROM leads WHERE business_type = 'direct' AND verification_status IN ('Approved','Approved with limitations')) as qualified_direct,
-          (SELECT COUNT(*) FROM leads WHERE public_email != '' OR contact_page != '') as available_contacts,
-          (SELECT COUNT(*) FROM social_profiles WHERE verification_status = 'verified') as verified_socials,
-          (SELECT COUNT(*) FROM outreach_drafts) as outreach_drafts,
-          (SELECT COUNT(*) FROM sent_messages) as messages_sent,
-          (SELECT COUNT(*) FROM sent_messages WHERE date(sent_at) = date('now')) as sent_today,
-          (SELECT COUNT(*) FROM replies) as replies_received,
-          (SELECT COUNT(*) FROM replies WHERE classification NOT IN ('Not interested','Unsubscribe','No response','Not now')) as positive_replies,
-          (SELECT COUNT(*) FROM sales_opportunities WHERE stage IN ('meeting_booked','proposal','negotiation','won')) as meetings_booked,
-          (SELECT COUNT(*) FROM orders WHERE status IN ('confirmed','in_production','published')) as sales_closed,
-          (SELECT COALESCE(SUM(amount_usd), 0) FROM orders WHERE status IN ('confirmed','in_production','published')) as revenue_usd,
-          (SELECT COUNT(*) FROM do_not_contact) as dnc_count
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational') as total_leads,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND website != '') as websites_discovered,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND website_analyzed = 1) as websites_analyzed,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND seo_opportunity_score >= 10) as seo_opportunities,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND backlink_opportunity_score >= 12) as backlink_opportunities,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND (hunter_score >= 70 OR audit_score >= 70)) as commercially_qualified,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status = 'Approved') as auditor_approved,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND date(created_at) = date('now')) as new_leads_today,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status IN ('Approved','Approved with limitations')) as verified_leads,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status = 'Approved') as approved_leads,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status = 'Rejected') as rejected_leads,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND business_type = 'agency' AND verification_status IN ('Approved','Approved with limitations')) as qualified_agencies,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND business_type = 'direct' AND verification_status IN ('Approved','Approved with limitations')) as qualified_direct,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND (public_email != '' OR contact_page != '')) as available_contacts,
+          (SELECT COUNT(*) FROM social_profiles sp JOIN leads l ON l.id = sp.lead_id WHERE l.record_scope = 'operational' AND sp.verification_status = 'verified') as verified_socials,
+          (SELECT COUNT(*) FROM outreach_drafts od JOIN leads l ON l.id = od.lead_id WHERE l.record_scope = 'operational') as writer_drafts_ready,
+          (SELECT COUNT(*) FROM outreach_drafts od JOIN leads l ON l.id = od.lead_id WHERE l.record_scope = 'operational' AND od.approval_status = 'approved') as messages_approved,
+          (SELECT COUNT(*) FROM sent_messages sm JOIN leads l ON l.id = sm.lead_id WHERE l.record_scope = 'operational') as messages_sent,
+          (SELECT COUNT(*) FROM sent_messages sm JOIN leads l ON l.id = sm.lead_id WHERE l.record_scope = 'operational' AND date(sm.sent_at) = date('now')) as sent_today,
+          (SELECT COUNT(*) FROM replies r JOIN leads l ON l.id = r.lead_id WHERE l.record_scope = 'operational') as replies_received,
+          (SELECT COUNT(*) FROM replies r JOIN leads l ON l.id = r.lead_id WHERE l.record_scope = 'operational' AND r.classification NOT IN ('Not interested','Unsubscribe','No response','Not now')) as positive_replies,
+          (SELECT COUNT(*) FROM sales_opportunities o JOIN leads l ON l.id = o.lead_id WHERE l.record_scope = 'operational' AND o.stage IN ('meeting_booked','proposal','negotiation','won')) as meetings_booked,
+          (SELECT COUNT(*) FROM orders ord JOIN leads l ON l.id = ord.lead_id WHERE l.record_scope = 'operational' AND ord.status IN ('confirmed','in_production','published')) as sales_closed,
+          (SELECT COALESCE(SUM(ord.amount_usd), 0) FROM orders ord JOIN leads l ON l.id = ord.lead_id WHERE l.record_scope = 'operational' AND ord.status IN ('confirmed','in_production','published')) as revenue_usd,
+          (SELECT COUNT(*) FROM do_not_contact) as dnc_count,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'test_archive') as archived_records
       `).first();
 
       const employees = (await env.DB.prepare(`SELECT * FROM ai_employees ORDER BY employee_key`).all()).results || [];
-      const activeJobs = (await env.DB.prepare(`SELECT * FROM execution_jobs ORDER BY started_at DESC LIMIT 8`).all()).results || [];
+      const activeJobs = (await env.DB.prepare(`SELECT * FROM execution_jobs WHERE record_scope = 'operational' ORDER BY started_at DESC LIMIT 10`).all()).results || [];
+      const campaigns = (await env.DB.prepare(`SELECT * FROM campaigns WHERE record_scope = 'operational' ORDER BY id DESC LIMIT 10`).all()).results || [];
       const recentActivity = (await env.DB.prepare(`SELECT * FROM activity_logs ORDER BY id DESC LIMIT 12`).all()).results || [];
       const limitRow = await env.DB.prepare(`SELECT value_json FROM system_settings WHERE key = 'daily_manual_send_limit'`).first();
       const dailyLimit = limitRow ? JSON.parse(limitRow.value_json).limit : 15;
 
+      // Enrich each employee card with live latest operational job metrics
+      const empEnriched = employees.map((e) => {
+        const latestJob = activeJobs.find((j) => j.employee_key === e.employee_key) || null;
+        return {
+          ...e,
+          current_job: latestJob,
+          tasks_completed: latestJob?.completed_qty || 0,
+          tasks_remaining: latestJob ? Math.max(0, latestJob.requested_qty - latestJob.completed_qty) : 0,
+          errors: latestJob?.failed_qty || 0,
+          last_activity: latestJob?.last_activity_at || e.updated_at,
+        };
+      });
+
       const convRate = stats.messages_sent > 0 ? Number(((stats.sales_closed / stats.messages_sent) * 100).toFixed(1)) : 0;
-      return json({ stats: { ...stats, conversion_rate: convRate, daily_send_limit: dailyLimit }, employees, activeJobs, recentActivity });
+      return json({
+        stats: { ...stats, outreach_drafts: stats.writer_drafts_ready, conversion_rate: convRate, daily_send_limit: dailyLimit },
+        employees: empEnriched,
+        activeJobs,
+        campaigns,
+        recentActivity,
+      });
     }
 
     // ===== 2. LEADS CRM =====
@@ -161,7 +189,8 @@ export async function onRequest(context) {
       const minScore = parseInt(url.searchParams.get("min_score") || "0", 10) || 0;
       const limit = Math.min(250, parseInt(url.searchParams.get("limit") || "100", 10) || 100);
 
-      const where = ["1=1"];
+      const includeArchive = url.searchParams.get("include_archive") === "1";
+      const where = includeArchive ? ["1=1"] : ["l.record_scope = 'operational'"];
       const binds = [];
       if (q) {
         where.push(`(LOWER(l.company_name) LIKE ? OR LOWER(l.domain) LIKE ? OR LOWER(l.industry) LIKE ? OR LOWER(l.public_email) LIKE ? OR LOWER(l.decision_maker) LIKE ?)`);
@@ -263,6 +292,10 @@ export async function onRequest(context) {
         const decisionMakers = (await env.DB.prepare(`SELECT * FROM decision_makers WHERE lead_id = ? ORDER BY id DESC`).bind(leadId).all()).results || [];
         const socials = (await env.DB.prepare(`SELECT * FROM social_profiles WHERE lead_id = ? ORDER BY platform`).bind(leadId).all()).results || [];
         const sources = (await env.DB.prepare(`SELECT * FROM research_sources WHERE lead_id = ? ORDER BY id DESC`).bind(leadId).all()).results || [];
+        const websiteAnalyses = (await env.DB.prepare(`SELECT * FROM website_analyses WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
+        const seoAnalyses = (await env.DB.prepare(`SELECT * FROM seo_analyses WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
+        const backlinkAnalyses = (await env.DB.prepare(`SELECT * FROM backlink_analyses WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
+        const outreachBriefs = (await env.DB.prepare(`SELECT * FROM outreach_briefs WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
         const audits = (await env.DB.prepare(`SELECT * FROM audit_reports WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
         const findings = (await env.DB.prepare(`SELECT * FROM audit_findings WHERE lead_id = ? ORDER BY id DESC`).bind(leadId).all()).results || [];
         const drafts = (await env.DB.prepare(`SELECT * FROM outreach_drafts WHERE lead_id = ? ORDER BY version_num DESC`).bind(leadId).all()).results || [];
@@ -271,7 +304,7 @@ export async function onRequest(context) {
         const opportunities = (await env.DB.prepare(`SELECT * FROM sales_opportunities WHERE lead_id = ? ORDER BY id DESC`).bind(leadId).all()).results || [];
         const orders = (await env.DB.prepare(`SELECT * FROM orders WHERE lead_id = ? ORDER BY id DESC`).bind(leadId).all()).results || [];
         const history = (await env.DB.prepare(`SELECT * FROM activity_logs WHERE entity_type = 'lead' AND entity_id = ? ORDER BY id DESC LIMIT 40`).bind(String(leadId)).all()).results || [];
-        return json({ lead, contacts, decisionMakers, socials, sources, audits, findings, drafts, sent, replies, opportunities, orders, history });
+        return json({ lead, contacts, decisionMakers, socials, sources, websiteAnalyses, seoAnalyses, backlinkAnalyses, outreachBriefs, audits, findings, drafts, sent, replies, opportunities, orders, history });
       }
 
       if (!sub && method === "PATCH") {
@@ -323,8 +356,8 @@ export async function onRequest(context) {
     if (path === "jobs" && method === "GET") {
       const emp = url.searchParams.get("employee") || "";
       const rows = emp
-        ? (await env.DB.prepare(`SELECT * FROM execution_jobs WHERE employee_key = ? ORDER BY started_at DESC LIMIT 30`).bind(emp).all()).results
-        : (await env.DB.prepare(`SELECT * FROM execution_jobs ORDER BY started_at DESC LIMIT 40`).all()).results;
+        ? (await env.DB.prepare(`SELECT * FROM execution_jobs WHERE record_scope = 'operational' AND employee_key = ? ORDER BY started_at DESC LIMIT 30`).bind(emp).all()).results
+        : (await env.DB.prepare(`SELECT * FROM execution_jobs WHERE record_scope = 'operational' ORDER BY started_at DESC LIMIT 40`).all()).results;
       return json({ jobs: rows || [] });
     }
 
@@ -491,9 +524,9 @@ export async function onRequest(context) {
     if (path === "campaigns" && method === "GET") {
       const rows = (await env.DB.prepare(
         `SELECT c.*,
-          (SELECT COUNT(*) FROM leads l WHERE l.campaign_id = c.id) as lead_count,
+          (SELECT COUNT(*) FROM leads l WHERE l.campaign_id = c.id AND l.record_scope = 'operational') as lead_count,
           (SELECT COUNT(*) FROM sent_messages sm WHERE sm.campaign_id = c.id) as sent_count
-         FROM campaigns c ORDER BY c.id DESC`
+         FROM campaigns c WHERE c.record_scope = 'operational' ORDER BY c.id DESC`
       ).all()).results || [];
       return json({ campaigns: rows });
     }
@@ -502,10 +535,40 @@ export async function onRequest(context) {
       const b = await request.json();
       if (!b.name) return json({ error: "Campaign name required." }, 400);
       const ins = await env.DB.prepare(
-        `INSERT INTO campaigns (name, target_type, country, industry, daily_limit, notes) VALUES (?, ?, ?, ?, ?, ?)`
-      ).bind(b.name, b.target_type || "mixed", b.country || "United States", b.industry || "Any", Number(b.daily_limit || 15), b.notes || "").run();
-      await logActivity(env, { actor_type: "user", actor_name: user.name, action: `Created campaign '${b.name}'`, entity_type: "campaign", entity_id: ins.meta.last_row_id });
+        `INSERT INTO campaigns (name, target_type, country, industry, daily_limit, requested_qty, min_score, status, notes, record_scope)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'paused', ?, 'operational')`
+      ).bind(
+        b.name, b.target_type || "mixed", b.country || "United States", b.industry || "Any",
+        Number(b.daily_limit || 15), Number(b.requested_qty || 20), Number(b.min_score || 70), b.notes || ""
+      ).run();
+      await logActivity(env, { actor_type: "user", actor_name: user.name, action: `Created campaign '${b.name}' (qty=${b.requested_qty || 20}, min_score=${b.min_score || 70})`, entity_type: "campaign", entity_id: ins.meta.last_row_id });
       return json({ ok: true, id: ins.meta.last_row_id }, 201);
+    }
+
+    const campAct = path.match(/^campaigns\/(\d+)\/(start|pause|stop)$/);
+    if (campAct && method === "POST") {
+      const cid = Number(campAct[1]);
+      const act = campAct[2];
+      const camp = await env.DB.prepare(`SELECT * FROM campaigns WHERE id = ?`).bind(cid).first();
+      if (!camp) return json({ error: "Campaign not found." }, 404);
+      if (act === "start") {
+        await env.DB.prepare(`UPDATE campaigns SET status = 'active' WHERE id = ?`).bind(cid).run();
+        const jobId = `JOB-HUNTER-${Date.now().toString(36).toUpperCase()}-${randomHex(2).toUpperCase()}`;
+        const cfg = { country: camp.country, industry: camp.industry, business_type: camp.target_type, min_score: camp.min_score || 70 };
+        await env.DB.prepare(
+          `INSERT INTO execution_jobs (id, employee_key, campaign_id, status, requested_qty, config_json, record_scope) VALUES (?, 'hunter', ?, 'running', ?, ?, 'operational')`
+        ).bind(jobId, cid, camp.requested_qty || 20, JSON.stringify(cfg)).run();
+        await env.DB.prepare(`UPDATE ai_employees SET status = 'running', updated_at = datetime('now') WHERE employee_key = 'hunter'`).run();
+        const job = await env.DB.prepare(`SELECT * FROM execution_jobs WHERE id = ?`).bind(jobId).first();
+        await logActivity(env, { actor_type: "user", actor_name: user.name, action: `Started campaign '${camp.name}' -> job ${jobId}`, entity_type: "campaign", entity_id: cid });
+        return json({ ok: true, job });
+      } else {
+        const nextC = act === "pause" ? "paused" : "completed";
+        const nextJ = act === "pause" ? "paused" : "stopped";
+        await env.DB.prepare(`UPDATE campaigns SET status = ? WHERE id = ?`).bind(nextC, cid).run();
+        await env.DB.prepare(`UPDATE execution_jobs SET status = ?, last_activity_at = datetime('now') WHERE campaign_id = ? AND status IN ('running','paused')`).bind(nextJ, cid).run();
+        return json({ ok: true, status: nextC });
+      }
     }
 
     if (path === "opportunities" && method === "GET") {
@@ -549,43 +612,43 @@ export async function onRequest(context) {
       return json({ ok: true, id: ins.meta.last_row_id, order_ref: orderRef }, 201);
     }
 
-    // ===== 7. ANALYTICS (100% REAL MEASURED EMPLOYEE PERFORMANCE) =====
+    // ===== 7. ANALYTICS (100% REAL MEASURED OPERATIONAL EMPLOYEE PERFORMANCE) =====
     if (path === "analytics" && method === "GET") {
       const hunter = await env.DB.prepare(`
         SELECT
-          (SELECT COUNT(*) FROM leads) as leads_discovered,
-          (SELECT COUNT(*) FROM leads WHERE verification_status != 'Unverified') as valid_businesses,
-          (SELECT COALESCE(SUM(skipped_qty), 0) FROM execution_jobs WHERE employee_key = 'hunter') as duplicates_skipped,
-          (SELECT COUNT(*) FROM leads WHERE public_email != '' OR contact_page != '') as verified_contacts,
-          (SELECT COUNT(*) FROM leads WHERE verification_status IN ('Approved','Approved with limitations')) as qualified_leads
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational') as leads_discovered,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status != 'Unverified') as valid_businesses,
+          (SELECT COALESCE(SUM(skipped_qty), 0) FROM execution_jobs WHERE record_scope = 'operational' AND employee_key = 'hunter') as duplicates_skipped,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND (public_email != '' OR contact_page != '')) as verified_contacts,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status IN ('Approved','Approved with limitations')) as qualified_leads
       `).first();
 
       const auditor = await env.DB.prepare(`
         SELECT
-          (SELECT COUNT(*) FROM audit_reports) as audits_completed,
-          (SELECT COUNT(*) FROM leads WHERE verification_status IN ('Approved','Approved with limitations')) as approved_count,
-          (SELECT COUNT(*) FROM leads WHERE verification_status = 'Rejected') as rejected_count,
-          (SELECT ROUND(COALESCE(AVG(total_score), 0), 1) FROM audit_reports WHERE total_score > 0) as avg_audit_score,
-          (SELECT COUNT(*) FROM audit_findings WHERE is_verified = 1) as verified_findings,
-          (SELECT COUNT(*) FROM social_profiles WHERE verification_status = 'verified') as verified_socials
+          (SELECT COUNT(*) FROM audit_reports a JOIN leads l ON l.id = a.lead_id WHERE l.record_scope = 'operational') as audits_completed,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status = 'Approved') as approved_count,
+          (SELECT COUNT(*) FROM leads WHERE record_scope = 'operational' AND verification_status = 'Rejected') as rejected_count,
+          (SELECT ROUND(COALESCE(AVG(a.total_score), 0), 1) FROM audit_reports a JOIN leads l ON l.id = a.lead_id WHERE l.record_scope = 'operational' AND a.total_score > 0) as avg_audit_score,
+          (SELECT COUNT(*) FROM audit_findings f JOIN leads l ON l.id = f.lead_id WHERE l.record_scope = 'operational' AND f.is_verified = 1) as verified_findings,
+          (SELECT COUNT(*) FROM social_profiles s JOIN leads l ON l.id = s.lead_id WHERE l.record_scope = 'operational' AND s.verification_status = 'verified') as verified_socials
       `).first();
 
       const writer = await env.DB.prepare(`
         SELECT
-          (SELECT COUNT(*) FROM outreach_drafts) as drafts_generated,
-          (SELECT COUNT(*) FROM outreach_drafts WHERE approval_status = 'approved') as drafts_approved,
-          (SELECT COUNT(*) FROM outreach_drafts WHERE approval_status = 'rejected') as drafts_rejected,
-          (SELECT COUNT(*) FROM sent_messages) as messages_sent
+          (SELECT COUNT(*) FROM outreach_drafts d JOIN leads l ON l.id = d.lead_id WHERE l.record_scope = 'operational') as drafts_generated,
+          (SELECT COUNT(*) FROM outreach_drafts d JOIN leads l ON l.id = d.lead_id WHERE l.record_scope = 'operational' AND d.approval_status = 'approved') as drafts_approved,
+          (SELECT COUNT(*) FROM outreach_drafts d JOIN leads l ON l.id = d.lead_id WHERE l.record_scope = 'operational' AND d.approval_status = 'rejected') as drafts_rejected,
+          (SELECT COUNT(*) FROM sent_messages m JOIN leads l ON l.id = m.lead_id WHERE l.record_scope = 'operational') as messages_sent
       `).first();
 
       const closer = await env.DB.prepare(`
         SELECT
-          (SELECT COUNT(*) FROM replies) as replies_processed,
-          (SELECT COUNT(*) FROM replies WHERE classification NOT IN ('Not interested','Unsubscribe','No response','Not now')) as positive_replies,
-          (SELECT COUNT(*) FROM sales_opportunities WHERE stage IN ('meeting_booked','proposal','negotiation','won')) as meetings_booked,
-          (SELECT COUNT(*) FROM sales_opportunities) as opportunities_created,
-          (SELECT COUNT(*) FROM orders WHERE status IN ('confirmed','in_production','published')) as deals_closed,
-          (SELECT COALESCE(SUM(amount_usd), 0) FROM orders WHERE status IN ('confirmed','in_production','published')) as revenue_usd
+          (SELECT COUNT(*) FROM replies r JOIN leads l ON l.id = r.lead_id WHERE l.record_scope = 'operational') as replies_processed,
+          (SELECT COUNT(*) FROM replies r JOIN leads l ON l.id = r.lead_id WHERE l.record_scope = 'operational' AND r.classification NOT IN ('Not interested','Unsubscribe','No response','Not now')) as positive_replies,
+          (SELECT COUNT(*) FROM sales_opportunities o JOIN leads l ON l.id = o.lead_id WHERE l.record_scope = 'operational' AND o.stage IN ('meeting_booked','proposal','negotiation','won')) as meetings_booked,
+          (SELECT COUNT(*) FROM sales_opportunities o JOIN leads l ON l.id = o.lead_id WHERE l.record_scope = 'operational') as opportunities_created,
+          (SELECT COUNT(*) FROM orders ord JOIN leads l ON l.id = ord.lead_id WHERE l.record_scope = 'operational' AND ord.status IN ('confirmed','in_production','published')) as deals_closed,
+          (SELECT COALESCE(SUM(ord.amount_usd), 0) FROM orders ord JOIN leads l ON l.id = ord.lead_id WHERE l.record_scope = 'operational' AND ord.status IN ('confirmed','in_production','published')) as revenue_usd
       `).first();
 
       return json({ hunter, auditor, writer, closer });
@@ -717,12 +780,14 @@ export async function onRequest(context) {
       let headers = [];
       if (kind === "leads") {
         rows = (await env.DB.prepare(
-          `SELECT lead_uid, company_name, domain, website, industry, business_type, country, location,
-                  decision_maker, designation, public_email, contact_page, audit_score, audit_grade,
-                  verification_status, commercial_fit, buying_intent, outreach_status, sales_stage, is_dnc, research_source_url, created_at
-           FROM leads ORDER BY id DESC`
+          `SELECT lead_uid, company_name, domain, website, industry, niche, business_type, business_model, country, location,
+                  decision_maker, designation, public_email, contact_page, hunter_score, hunter_grade,
+                  seo_opportunity_score, backlink_opportunity_score, commercial_suitability_score,
+                  audit_score, audit_grade, verification_status, commercial_fit, buying_intent,
+                  outreach_status, sales_stage, is_dnc, data_availability, research_source_url, created_at
+           FROM leads WHERE record_scope = 'operational' ORDER BY id DESC`
         ).all()).results || [];
-        headers = ["lead_uid","company_name","domain","website","industry","business_type","country","location","decision_maker","designation","public_email","contact_page","audit_score","audit_grade","verification_status","commercial_fit","buying_intent","outreach_status","sales_stage","is_dnc","research_source_url","created_at"];
+        headers = ["lead_uid","company_name","domain","website","industry","niche","business_type","business_model","country","location","decision_maker","designation","public_email","contact_page","hunter_score","hunter_grade","seo_opportunity_score","backlink_opportunity_score","commercial_suitability_score","audit_score","audit_grade","verification_status","commercial_fit","buying_intent","outreach_status","sales_stage","is_dnc","data_availability","research_source_url","created_at"];
       } else if (kind === "audits") {
         rows = (await env.DB.prepare(
           `SELECT a.id, l.company_name, l.domain, a.version_num, a.http_status, a.total_score, a.grade, a.final_status, a.score_explanation, a.audited_at

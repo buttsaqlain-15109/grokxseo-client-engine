@@ -214,49 +214,94 @@ function updateJobCardInDom(j) {
 async function renderOverview() {
   const data = await api("overview");
   const s = data.stats;
+  const zeroBanner = s.total_leads === 0 ? `
+    <div class="card" style="border-color:rgba(56,189,248,.45);background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(99,102,241,.08))">
+      <div class="card-head">
+        <div>
+          <span class="badge info">CAMPAIGN STATUS: NOT STARTED</span>
+          <h2 style="margin-top:8px">System Ready for Your First Operational Campaign</h2>
+          <div class="small" style="margin-top:4px">All 4 AI employees are <strong>IDLE</strong> and connected to Cloudflare D1. Zero fake or sample leads are shown.${s.archived_records ? ` (${s.archived_records} historical verification record(s) safely archived.)` : ""}</div>
+        </div>
+        <div class="row-flex">
+          <button class="primary" onclick="go('campaigns')">🚀 Create &amp; Start First Campaign</button>
+          <button onclick="go('hunter')">🎯 Open Lead Hunter</button>
+        </div>
+      </div>
+    </div>
+  ` : "";
+
   document.getElementById("viewRoot").innerHTML = `
+    ${zeroBanner}
+
     <div class="grid-4">
-      <div class="stat"><div class="stat-label">Total Leads</div><div class="stat-val">${s.total_leads}</div><div class="stat-sub">+${s.new_leads_today} new today</div></div>
-      <div class="stat"><div class="stat-label">Approved Leads</div><div class="stat-val" style="color:var(--green)">${s.approved_leads}</div><div class="stat-sub">${s.verified_leads} verified · ${s.rejected_leads} rejected</div></div>
-      <div class="stat"><div class="stat-label">Qualified Split</div><div class="stat-val">${s.qualified_agencies} / ${s.qualified_direct}</div><div class="stat-sub">Agencies / Direct Clients</div></div>
-      <div class="stat"><div class="stat-label">Contacts &amp; Socials</div><div class="stat-val">${s.available_contacts}</div><div class="stat-sub">${s.verified_socials} verified social profiles</div></div>
-      <div class="stat"><div class="stat-label">Outreach Drafts</div><div class="stat-val">${s.outreach_drafts}</div><div class="stat-sub">Human approval required</div></div>
+      <div class="stat"><div class="stat-label">Total Leads</div><div class="stat-val">${s.total_leads}</div><div class="stat-sub">Operational D1 records</div></div>
+      <div class="stat"><div class="stat-label">Websites Discovered</div><div class="stat-val">${s.websites_discovered}</div><div class="stat-sub">${s.websites_analyzed} websites analysed</div></div>
+      <div class="stat"><div class="stat-label">SEO Opportunities</div><div class="stat-val" style="color:var(--cyan)">${s.seo_opportunities}</div><div class="stat-sub">${s.backlink_opportunities} backlink opportunities</div></div>
+      <div class="stat"><div class="stat-label">Commercially Qualified</div><div class="stat-val" style="color:var(--indigo)">${s.commercially_qualified}</div><div class="stat-sub">${s.auditor_approved} Auditor approved</div></div>
+      <div class="stat"><div class="stat-label">Writer Drafts Ready</div><div class="stat-val">${s.writer_drafts_ready}</div><div class="stat-sub">${s.messages_approved} messages approved</div></div>
       <div class="stat"><div class="stat-label">Messages Sent</div><div class="stat-val">${s.messages_sent}</div><div class="stat-sub">Today: ${s.sent_today} / ${s.daily_send_limit} safe cap</div></div>
-      <div class="stat"><div class="stat-label">Replies</div><div class="stat-val">${s.replies_received}</div><div class="stat-sub">${s.positive_replies} positive · ${s.dnc_count} DNC</div></div>
-      <div class="stat"><div class="stat-label">Meetings &amp; Revenue</div><div class="stat-val" style="color:var(--cyan)">$${Number(s.revenue_usd || 0).toLocaleString()}</div><div class="stat-sub">${s.meetings_booked} meetings · ${s.sales_closed} won (${s.conversion_rate}%)</div></div>
+      <div class="stat"><div class="stat-label">Replies Received</div><div class="stat-val">${s.replies_received}</div><div class="stat-sub">${s.positive_replies} positive · ${s.dnc_count} DNC</div></div>
+      <div class="stat"><div class="stat-label">Meetings &amp; Sales</div><div class="stat-val" style="color:var(--green)">${s.meetings_booked} / ${s.sales_closed}</div><div class="stat-sub">Revenue: $${Number(s.revenue_usd || 0).toLocaleString()}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Four AI Employees — Live Execution Controls</h2>
+        <span class="small">Real backend jobs persisted in Cloudflare D1</span>
+      </div>
+      <div class="grid-2">
+        ${data.employees.map((e) => {
+          const j = e.current_job;
+          const st = (j && ["running","paused","queued"].includes(j.status)) ? j.status.toUpperCase() : e.status.toUpperCase();
+          const bCls = st === "RUNNING" ? "info" : st === "PAUSED" ? "warn" : st === "FAILED" ? "danger" : "ok";
+          return `
+            <div class="job-box">
+              <div class="row-flex" style="justify-content:space-between;margin-bottom:6px">
+                <div>
+                  <strong>${esc(e.display_name)}</strong>
+                  <div class="small">${esc(e.role_title)} · Prompt v${e.active_prompt_version}</div>
+                </div>
+                <span class="badge ${bCls}">${esc(st)}</span>
+              </div>
+              <div class="small" style="margin-bottom:8px">
+                Current Job: <strong>${esc(j ? j.id : "None")}</strong> · Completed: <strong>${e.tasks_completed}</strong> · Remaining: <strong>${e.tasks_remaining}</strong> · Errors: <strong>${e.errors}</strong>
+                <br>Last Activity: ${esc(e.last_activity || "Never")}
+              </div>
+              <div class="row-flex">
+                ${e.employee_key !== "closer" && st !== "RUNNING" && st !== "PAUSED" ? `<button class="primary" onclick="go('${esc(e.employee_key)}')">▶ Start</button>` : ""}
+                ${j && j.status === "running" ? `<button class="warn" onclick="controlJob('${esc(j.id)}','pause','${esc(e.employee_key)}')">⏸ Pause</button>` : ""}
+                ${j && j.status === "paused" ? `<button class="primary" onclick="controlJob('${esc(j.id)}','resume','${esc(e.employee_key)}')">▶ Resume</button>` : ""}
+                ${j && ["running","paused"].includes(j.status) ? `<button class="danger" onclick="controlJob('${esc(j.id)}','stop','${esc(e.employee_key)}')">⏹ Stop</button>` : ""}
+                <button onclick="go('${esc(e.employee_key)}')">Workspace →</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="card-head"><h2>Four AI Employees</h2></div>
-        ${data.employees.map((e) => `
-          <div class="job-box row-flex" style="justify-content:space-between">
-            <div>
-              <strong>${esc(e.display_name)}</strong>
-              <div class="small">${esc(e.role_title)} · Prompt v${e.active_prompt_version}</div>
+        <div class="card-head"><h2>Active &amp; Recent Campaigns</h2><button class="primary" onclick="go('campaigns')">Manage Campaigns</button></div>
+        ${data.campaigns && data.campaigns.length ? data.campaigns.map((c) => `
+          <div class="job-box">
+            <div class="row-flex" style="justify-content:space-between">
+              <strong>${esc(c.name)}</strong>
+              <span class="badge ${c.status === "active" ? "info" : "warn"}">${esc(c.status.toUpperCase())}</span>
             </div>
-            <div class="row-flex">
-              <span class="badge ${e.status === "running" ? "info" : e.status === "paused" ? "warn" : "ok"}">${esc(e.status.toUpperCase())}</span>
-              <button onclick="go('${esc(e.employee_key)}')">Open Workspace →</button>
+            <div class="small" style="margin-top:4px">
+              Requested: ${c.requested_qty} · Discovered: ${c.discovered_qty} · Analysed: ${c.analyzed_qty} · Audited: ${c.audited_qty} · Approved: ${c.approved_qty} · Rejected: ${c.rejected_qty} · Drafts: ${c.drafted_qty}
             </div>
           </div>
-        `).join("")}
+        `).join("") : '<div class="small">No operational campaigns started yet. Click <strong>Manage Campaigns</strong> to launch your first campaign.</div>'}
       </div>
 
       <div class="card">
         <div class="card-head"><h2>Recent Background Jobs</h2></div>
-        ${data.activeJobs.length ? data.activeJobs.map(renderJobCard).join("") : '<div class="small">No jobs executed yet. Start Lead Hunter, Auditor, or Writer from their workspace.</div>'}
+        ${data.activeJobs.length ? data.activeJobs.map(renderJobCard).join("") : '<div class="small">Status: <strong>IDLE</strong>. No operational jobs have been run yet.</div>'}
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Recent Activity Log</h2><button onclick="go('activity')">View Full Log</button></div>
-      <div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th></tr></thead><tbody>
-        ${data.recentActivity.map((a) => `<tr><td class="small">${esc(a.created_at)}</td><td><span class="badge info">${esc(a.actor_name)}</span></td><td>${esc(a.action)}</td></tr>`).join("")}
-      </tbody></table></div>
-    </div>
   `;
-  // Auto-resume polling for any running jobs after refresh!
   data.activeJobs.filter((j) => j.status === "running").forEach((j) => runJobTicker(j.id, j.employee_key));
 }
 
@@ -677,6 +722,31 @@ async function openLeadModal(leadId) {
         </div>
       </div>
 
+      <div class="grid-2">
+        <div class="job-box">
+          <h3>Website &amp; SEO Analysis (${(d.websiteAnalyses || []).length} version(s))</h3>
+          ${(d.websiteAnalyses && d.websiteAnalyses[0]) ? `
+            <div class="small"><strong>HTTP:</strong> ${esc(d.websiteAnalyses[0].http_status)} · <strong>HTTPS:</strong> ${d.websiteAnalyses[0].is_https ? "Yes" : "No"} · <strong>Sitemap:</strong> ${d.websiteAnalyses[0].has_sitemap ? "Yes" : "No"} · <strong>Blog:</strong> ${d.websiteAnalyses[0].has_blog ? "Yes" : "No"}</div>
+            <div class="small"><strong>Title:</strong> ${esc(d.websiteAnalyses[0].title_tag || "—")}</div>
+            <div class="small"><strong>SEO Summary:</strong> ${esc(d.websiteAnalyses[0].content_quality_note)}</div>
+          ` : '<div class="small">No live website analysis recorded yet.</div>'}
+          ${(d.backlinkAnalyses && d.backlinkAnalyses[0]) ? `
+            <div class="small" style="margin-top:6px"><strong>Backlink Metrics:</strong> ${esc(d.backlinkAnalyses[0].metrics_status)}</div>
+            <div class="small"><strong>Commercial Need:</strong> ${esc(d.backlinkAnalyses[0].commercial_need_reason)}</div>
+          ` : ""}
+        </div>
+
+        <div class="job-box">
+          <h3>Auditor Outreach Brief (${(d.outreachBriefs || []).length})</h3>
+          ${(d.outreachBriefs && d.outreachBriefs[0]) ? `
+            <div class="small"><strong>Observation:</strong> ${esc(d.outreachBriefs[0].website_observation)}</div>
+            <div class="small"><strong>GrokxSEO Relevance:</strong> ${esc(d.outreachBriefs[0].grokxseo_relevance)}</div>
+            <div class="small"><strong>Target DM:</strong> ${esc(d.outreachBriefs[0].target_decision_maker)} · <strong>Channel:</strong> ${esc(d.outreachBriefs[0].recommended_channel)}</div>
+            <div class="small" style="color:var(--amber)"><strong>Do Not Claim:</strong> ${esc(d.outreachBriefs[0].do_not_claim)}</div>
+          ` : '<div class="small">Run Employee 02 Auditor to generate an evidence-based outreach brief.</div>'}
+        </div>
+      </div>
+
       <div class="job-box">
         <h3>Audit Reports History (${d.audits.length} version(s))</h3>
         ${d.audits.map((a) => `
@@ -701,6 +771,10 @@ async function openLeadModal(leadId) {
             <div class="small" style="margin-top:4px"><strong>Subject:</strong> ${esc(dr.email_subject)}</div>
             <pre style="white-space:pre-wrap;font-size:12px;background:var(--bg);padding:8px;border-radius:6px">${esc(dr.initial_email)}</pre>
             <div class="small"><strong>LinkedIn Connect:</strong> ${esc(dr.linkedin_connect)}</div>
+            ${dr.instagram_msg ? `<div class="small"><strong>Instagram:</strong> ${esc(dr.instagram_msg)}</div>` : ""}
+            ${dr.facebook_msg ? `<div class="small"><strong>Facebook:</strong> ${esc(dr.facebook_msg)}</div>` : ""}
+            ${dr.twitter_msg ? `<div class="small"><strong>X/Twitter:</strong> ${esc(dr.twitter_msg)}</div>` : ""}
+            ${dr.short_contact_msg ? `<div class="small"><strong>Contact Form:</strong> ${esc(dr.short_contact_msg)}</div>` : ""}
           </div>
         `).join("") || '<div class="small">No outreach drafts yet.</div>'}
       </div>
@@ -720,27 +794,73 @@ async function renderCampaigns() {
   const data = await api("campaigns");
   document.getElementById("viewRoot").innerHTML = `
     <div class="card">
-      <h3>Create Campaign</h3>
+      <h3>🚀 Create End-to-End Campaign (Lead Hunter → Auditor → Writer)</h3>
       <div class="grid-4">
-        <input id="cName" placeholder="Campaign Name *">
-        <select id="cType"><option value="agency">Agencies</option><option value="direct">Direct Brands</option><option value="mixed">Mixed</option></select>
-        <input id="cCountry" value="United States" placeholder="Country">
-        <input id="cLimit" type="number" value="15" placeholder="Daily Limit">
+        <div class="field"><label>Campaign Name *</label><input id="cName" placeholder="e.g. US B2B SaaS Q1 Authority"></div>
+        <div class="field"><label>Business Category</label><select id="cType"><option value="mixed">Mixed (Agencies + Direct)</option><option value="agency">Agencies (Wholesale / White-Label)</option><option value="direct">Direct Clients (B2B SaaS / AI / Brands)</option></select></div>
+        <div class="field"><label>Country / Region</label><select id="cCountry"><option value="United States">United States</option><option value="United Kingdom">United Kingdom</option><option value="Canada">Canada</option><option value="Australia">Australia</option><option value="Worldwide">Worldwide</option></select></div>
+        <div class="field"><label>Industry / Niche</label><input id="cInd" value="Any" placeholder="B2B SaaS, SEO Agency, FinTech, Any"></div>
+        <div class="field"><label>Lead Quantity</label><select id="cQty"><option value="20">20 leads</option><option value="50">50 leads</option><option value="100">100 leads</option><option value="custom">Custom...</option></select></div>
+        <div class="field"><label>Custom Qty</label><input id="cCustomQty" type="number" min="1" max="200" value="25"></div>
+        <div class="field"><label>Min Qualification Score</label><input id="cMinScore" type="number" min="50" max="95" value="75"></div>
+        <div class="field"><label>Daily Manual Send Cap</label><input id="cLimit" type="number" min="1" max="50" value="15"></div>
       </div>
       <button class="primary" onclick="createCampaign()">+ Create Campaign</button>
     </div>
     <div class="card">
-      <h2>Active Campaigns</h2>
-      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Track</th><th>Country</th><th>Daily Cap</th><th>Leads</th><th>Sent</th><th>Status</th></tr></thead><tbody>
-        ${data.campaigns.map((c) => `<tr><td>${c.id}</td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.target_type)}</td><td>${esc(c.country)}</td><td>${c.daily_limit}/day</td><td>${c.lead_count}</td><td>${c.sent_count}</td><td><span class="badge ok">${esc(c.status)}</span></td></tr>`).join("")}
+      <div class="card-head"><h2>Campaign Control Center</h2><a class="btn" href="/api/export/campaigns">⬇️ Export Campaigns CSV</a></div>
+      <div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Target</th><th>Requested</th><th>Discovered</th><th>Analysed</th><th>Audited</th><th>Approved</th><th>Drafts</th><th>Status</th><th>Controls</th></tr></thead><tbody>
+        ${data.campaigns.map((c) => `
+          <tr>
+            <td><strong>${esc(c.name)}</strong><div class="small">${esc(c.country)} · ${esc(c.industry)} · Min ${c.min_score || 70}</div></td>
+            <td><span class="badge info">${esc(c.target_type)}</span></td>
+            <td>${c.requested_qty || 20}</td>
+            <td>${c.discovered_qty || 0}</td>
+            <td>${c.analyzed_qty || 0}</td>
+            <td>${c.audited_qty || 0}</td>
+            <td style="color:var(--green)"><strong>${c.approved_qty || 0}</strong></td>
+            <td>${c.drafted_qty || 0}</td>
+            <td><span class="badge ${c.status === "active" ? "ok" : "warn"}">${esc(c.status.toUpperCase())}</span></td>
+            <td class="row-flex">
+              <button class="primary" onclick="campaignControl(${c.id},'start')">▶ Start</button>
+              <button class="warn" onclick="campaignControl(${c.id},'pause')">⏸ Pause</button>
+              <button class="danger" onclick="campaignControl(${c.id},'stop')">⏹ Stop</button>
+            </td>
+          </tr>
+        `).join("") || '<tr><td colspan="10" class="small">No operational campaigns yet. Create one above to launch your first real batch.</td></tr>'}
       </tbody></table></div>
     </div>
   `;
 }
 async function createCampaign() {
-  await api("campaigns", { method: "POST", body: JSON.stringify({ name: document.getElementById("cName").value.trim(), target_type: document.getElementById("cType").value, country: document.getElementById("cCountry").value.trim(), daily_limit: Number(document.getElementById("cLimit").value || 15) }) });
-  toast("Campaign created!");
+  const name = document.getElementById("cName").value.trim();
+  if (!name) return toast("Enter a campaign name.", true);
+  const qtySel = document.getElementById("cQty").value;
+  const qty = qtySel === "custom" ? Number(document.getElementById("cCustomQty").value || 20) : Number(qtySel);
+  await api("campaigns", {
+    method: "POST",
+    body: JSON.stringify({
+      name,
+      target_type: document.getElementById("cType").value,
+      country: document.getElementById("cCountry").value,
+      industry: document.getElementById("cInd").value.trim() || "Any",
+      requested_qty: qty,
+      min_score: Number(document.getElementById("cMinScore").value || 75),
+      daily_limit: Number(document.getElementById("cLimit").value || 15),
+    }),
+  });
+  toast("Campaign created! Click ▶ Start to launch.");
   renderCampaigns();
+}
+async function campaignControl(cid, action) {
+  const res = await api(`campaigns/${cid}/${action}`, { method: "POST" });
+  toast(`Campaign #${cid} → ${action.toUpperCase()}`);
+  if (action === "start" && res.job) {
+    runJobTicker(res.job.id, "hunter");
+    go("hunter");
+  } else {
+    renderCampaigns();
+  }
 }
 
 async function renderPipeline() {
